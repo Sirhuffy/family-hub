@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#0c2340">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Family Hub">
@@ -12,15 +12,17 @@
 <link rel="icon" href="icon-192.png">
 <title>Family Hub</title>
 <style>
-:root{
-  --bg:#f4f5f7; --card:#ffffff; --text:#1c1c28; --muted:#6b7280; --line:#e5e7eb;
-  --brand:#4f46e5; --brand-soft:#eef2ff; --red:#dc2626; --red-soft:#fee2e2;
+:root{ /* Detroit Tigers: navy #0c2340, orange #fa4616 */
+  --bg:#f3f4f6; --card:#ffffff; --text:#131c2b; --muted:#5f6b7d; --line:#e3e6ea;
+  --brand:#0c2340; --brand-soft:#e7ecf4; --accent:#fa4616; --accent-soft:#feeae2;
+  --red:#dc2626; --red-soft:#fee2e2;
   --amber:#b45309; --amber-soft:#fef3c7; --green:#15803d; --green-soft:#dcfce7;
   --radius:14px; --nav-h:62px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#101014; --card:#1c1c24; --text:#f2f2f7; --muted:#9ca3af; --line:#2e2e3a;
-    --brand:#818cf8; --brand-soft:#26264a; --red:#f87171; --red-soft:#3d1a1a;
+  :root{ --bg:#0a1020; --card:#152036; --text:#f1f4f9; --muted:#94a3b8; --line:#26324a;
+    --brand:#274b82; --brand-soft:#1c2c4a; --accent:#ff6a3d; --accent-soft:#3a2015;
+    --red:#f87171; --red-soft:#3d1a1a;
     --amber:#fbbf24; --amber-soft:#3a2e10; --green:#4ade80; --green-soft:#12321c; }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -60,7 +62,7 @@ nav{position:fixed; bottom:0; left:0; right:0; height:calc(var(--nav-h) + env(sa
   padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1; border:0; background:none; color:var(--muted); font-size:10.5px; font-weight:600;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer}
-nav button.on{color:var(--brand)}
+nav button.on{color:var(--accent)}
 nav .ico{font-size:21px; line-height:1}
 input,select,textarea{font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
   border-radius:10px; padding:10px 12px; width:100%}
@@ -89,7 +91,7 @@ dialog h3{margin:0 0 4px; font-size:17px}
 .setup .card{padding:20px}
 .spin{text-align:center; padding:48px 0; color:var(--muted)}
 a{color:var(--brand)}
-.day-chip{font-size:12px; font-weight:700; color:var(--brand); background:var(--brand-soft);
+.day-chip{font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-soft);
   border-radius:9px; padding:6px 9px; text-align:center; min-width:52px; flex-shrink:0; line-height:1.25}
 </style>
 </head>
@@ -243,7 +245,7 @@ function maintView(){
 function grocView(){
   const seg=S.seg.groc,g=S.files.grocery.data,meals=S.files.meals.data;
   if(seg==="meals"){
-    const stale=meals.weekOf<monday();
+    const stale=meals.weekOf<monday();const favs=meals.favorites||[];
     return`<div class="seg">
       <button data-act="seg" data-k="groc" data-id="list">🛒 List</button>
       <button class="on" data-act="seg" data-k="groc" data-id="meals">🍽️ Meals</button></div>
@@ -251,10 +253,19 @@ function grocView(){
       <div class="row" style="margin-bottom:12px"><div class="grow title">Week of ${fmtDate(meals.weekOf)}</div>
       ${stale?`<button class="sec" data-act="mealNewWeek">Start this week</button>`:""}</div>
       ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="mealrow"><b>${d}</b>
-        <input id="meal_${d}" value="${esc(meals.days[d]||"")}" placeholder="—"></div>`).join("")}
+        <input id="meal_${d}" value="${esc(meals.days[d]||"")}" placeholder="—">
+        <button class="ghost" data-act="favPick" data-id="${d}" title="Pick from favorites" style="color:var(--accent);font-size:20px">★</button></div>`).join("")}
       <label>Notes</label><textarea id="meal_notes" rows="2">${esc(meals.notes||"")}</textarea>
       <div style="margin-top:14px"><button class="pri" style="width:100%" data-act="mealSave">Save meal plan</button></div>
-    </div>`;
+    </div>
+    <h2>⭐ Favorite meals</h2>
+    ${favs.map(f=>`<div class="card row">
+      <div class="grow" data-act="favEdit" data-id="${f.id}" style="cursor:pointer">
+        <div class="title">${esc(f.name)}</div>
+        <div class="sub">${esc((f.ingredients||[]).join(", ")||"Tap to add ingredients")}</div></div>
+      ${(f.ingredients||[]).length?`<button class="sec" data-act="favShop" data-id="${f.id}" title="Add ingredients to grocery list">🛒</button>`:""}
+      <button class="ghost" data-act="favDel" data-id="${f.id}">✕</button></div>`).join("")||`<div class="card empty">Save go-to meals here, with their ingredients — then planning a week takes seconds.</div>`}
+    <div style="text-align:center;margin-top:10px"><button class="sec" data-act="favAdd">+ Add favorite meal</button></div>`;
   }
   const open=g.items.filter(i=>!i.done),done=g.items.filter(i=>i.done);
   return`<div class="seg">
@@ -330,9 +341,9 @@ function moreView(){
       ${(p.dates||[]).map((d,ix)=>`<div class="sub">📅 ${esc(d.label)} — ${esc(d.date)} (MM-DD)</div>`).join("")}
       <div style="margin:8px 0 4px"><button class="sec" data-act="giAddDate" data-id="${p.id}">+ Date</button>
         <button class="sec" data-act="giAddIdea" data-id="${p.id}">+ Idea</button></div>
-      ${(p.ideas||[]).map(i=>`<div class="row" style="margin-top:7px">
+      ${(p.ideas||[]).filter(i=>!i.private||i.addedBy===S.cfg.name).map(i=>`<div class="row" style="margin-top:7px">
         <div class="check ${i.done?"on":""}" data-act="giToggle" data-id="${p.id}|${i.id}">${i.done?"✓":""}</div>
-        <div class="grow ${i.done?"strike":""}" style="font-size:14.5px">${esc(i.text)} <span class="sub" style="display:inline">— ${esc(i.addedBy)}</span></div>
+        <div class="grow ${i.done?"strike":""}" style="font-size:14.5px">${i.private?"🔒 ":""}${esc(i.text)} <span class="sub" style="display:inline">— ${esc(i.addedBy)}</span></div>
         <button class="ghost" data-act="giDelIdea" data-id="${p.id}|${i.id}">✕</button></div>`).join("")}
       </div>`).join("")+
       `<div style="text-align:center;margin-top:12px"><button class="sec" data-act="giAddPerson">+ Add person</button></div>`;
@@ -404,6 +415,25 @@ const ACT={
     toast("Meal plan saved");ntfy("🍽️ Meal plan updated",`${S.cfg.name} updated this week's meals`,"fork_and_knife");},
   mealNewWeek:()=>{if(!confirm("Start a fresh week? This clears all seven days."))return;
     mutate("meals",m=>{m.weekOf=monday();m.days={Mon:"",Tue:"",Wed:"",Thu:"",Fri:"",Sat:"",Sun:""};m.notes="";return m;},"New meal week");},
+  /* ---- favorite meals ---- */
+  favAdd:()=>favDialog(null),
+  favEdit:el=>favDialog((S.files.meals.data.favorites||[]).find(f=>f.id===el.dataset.id)),
+  favDel:el=>{if(confirm("Remove this favorite?"))mutate("meals",m=>{m.favorites=(m.favorites||[]).filter(f=>f.id!==el.dataset.id);return m;},"Remove favorite meal");},
+  favShop:el=>{const f=(S.files.meals.data.favorites||[]).find(x=>x.id===el.dataset.id);if(f)shopDialog(f);},
+  favPick:el=>{const day=el.dataset.id,favs=S.files.meals.data.favorites||[];
+    if(!favs.length)return toast("No favorites yet — add one below the planner");
+    const d=$("#dlg");
+    d.innerHTML=`<h3>${day}: pick a favorite</h3>`+favs.map(f=>`
+      <div class="card row" data-act="favChoose" data-id="${day}|${f.id}" style="cursor:pointer;background:var(--bg)">
+        <div class="grow"><div class="title">${esc(f.name)}</div>
+        <div class="sub">${esc((f.ingredients||[]).slice(0,4).join(", "))}${(f.ingredients||[]).length>4?"…":""}</div></div></div>`).join("")+
+      `<div class="dlg-btns"><button class="sec" onclick="document.getElementById('dlg').close()">Cancel</button></div>`;
+    d.showModal();},
+  favChoose:el=>{const[day,fid]=el.dataset.id.split("|");const f=(S.files.meals.data.favorites||[]).find(x=>x.id===fid);
+    $("#dlg").close();if(!f)return;
+    const inp=$("#meal_"+day);if(inp)inp.value=f.name;
+    toast(`${day} set — remember to hit Save`);
+    if((f.ingredients||[]).length)shopDialog(f);},
   /* ---- sports ---- */
   sAdd:()=>sessionDialog(null),
   sEdit:el=>sessionDialog(S.files.sports.data.sessions.find(x=>x.id===el.dataset.id)),
@@ -442,14 +472,50 @@ const ACT={
     <label>Month-Day (MM-DD)</label><input id="f_md" placeholder="03-14" inputmode="numeric">`,
     ()=>{const l=val("f_label"),md=val("f_md");if(!/^\d{2}-\d{2}$/.test(md)){toast("Use MM-DD, e.g. 03-14");return false;}
       return mutate("gifts",d=>{const p=d.people.find(x=>x.id===el.dataset.id);if(p)(p.dates=p.dates||[]).push({label:l||"Date",date:md});return d;},"Add gift date");}),
-  giAddIdea:el=>openDlg(`<h3>Gift idea</h3><label>Idea</label><input id="f_idea">`,
+  giAddIdea:el=>openDlg(`<h3>Gift idea</h3><label>Idea</label><input id="f_idea">
+    <label>Who can see it?</label><select id="f_vis">
+      <option value="shared">Both of us</option>
+      <option value="private">Only me — keep it a surprise 🤫</option></select>`,
     ()=>{const t=val("f_idea");if(!t)return false;
-      return mutate("gifts",d=>{const p=d.people.find(x=>x.id===el.dataset.id);if(p)(p.ideas=p.ideas||[]).push({id:uid(),text:t,addedBy:S.cfg.name,done:false});return d;},"Add gift idea");}),
+      return mutate("gifts",d=>{const p=d.people.find(x=>x.id===el.dataset.id);if(p)(p.ideas=p.ideas||[]).push({id:uid(),text:t,addedBy:S.cfg.name,done:false,private:val("f_vis")==="private"});return d;},"Add gift idea");}),
   giToggle:el=>{const[pid,iid]=el.dataset.id.split("|");
     mutate("gifts",d=>{const i=d.people.find(p=>p.id===pid)?.ideas.find(x=>x.id===iid);if(i)i.done=!i.done;return d;},"Toggle gift idea");},
   giDelIdea:el=>{const[pid,iid]=el.dataset.id.split("|");
     mutate("gifts",d=>{const p=d.people.find(x=>x.id===pid);if(p)p.ideas=p.ideas.filter(x=>x.id!==iid);return d;},"Delete gift idea");},
 };
+
+function favDialog(f){
+  const isNew=!f;
+  openDlg(`<h3>${isNew?"New":"Edit"} favorite meal</h3>
+    <label>Meal name</label><input id="f_name" value="${esc(f?.name||"")}" placeholder="e.g. Taco night">
+    <label>Ingredients — one per line</label>
+    <textarea id="f_ing" rows="6" placeholder="ground beef&#10;tortillas&#10;shredded cheese">${esc((f?.ingredients||[]).join("\n"))}</textarea>`,
+    ()=>{const name=val("f_name");if(!name){toast("Name required");return false;}
+      const ingredients=$("#f_ing").value.split("\n").map(s=>s.trim()).filter(Boolean);
+      return mutate("meals",m=>{m.favorites=m.favorites||[];
+        if(isNew)m.favorites.push({id:uid(),name,ingredients});
+        else{const x=m.favorites.find(y=>y.id===f.id);if(x){x.name=name;x.ingredients=ingredients;}}
+        return m;},(isNew?"Add":"Edit")+" favorite meal: "+name);});
+}
+
+function shopDialog(f){
+  const stores=S.files.grocery.data.stores;
+  openDlg(`<h3>🛒 Shop for ${esc(f.name)}</h3>
+    <p class="sub" style="margin:4px 0 10px">Tick what you need — unticked items are skipped:</p>
+    ${(f.ingredients||[]).map(ing=>`<label style="display:flex;gap:9px;align-items:center;font-size:15px;font-weight:400;color:var(--text);margin:9px 0;text-transform:none">
+      <input type="checkbox" class="ingchk" data-ing="${esc(ing)}" checked style="width:auto"> ${esc(ing)}</label>`).join("")}
+    <label>Add them to which store list?</label>
+    <select id="f_store">${stores.map(s=>`<option>${esc(s)}</option>`).join("")}</select>`,
+    async()=>{const picked=[...document.querySelectorAll(".ingchk:checked")].map(c=>c.dataset.ing);
+      if(!picked.length)return true;
+      const store=val("f_store");
+      const ok=await mutate("grocery",d=>{
+        for(const ing of picked)if(!d.items.some(i=>!i.done&&i.name.toLowerCase()===ing.toLowerCase()))
+          d.items.push({id:uid(),name:ing,store,note:"for "+f.name,addedBy:S.cfg.name,done:false,addedAt:todayStr()});
+        return d;},`Add ${picked.length} ingredients for ${f.name}`);
+      if(ok){toast(`${picked.length} item${picked.length===1?"":"s"} added to ${store.split(" /")[0]}`);
+        ntfy("🛒 "+f.name+" ingredients",`${S.cfg.name} added ${picked.length} item(s) to the ${store} list`,"shopping_trolley");}});
+}
 
 function maintDialog(item){
   const isNew=!item;const seg=S.seg.maint;

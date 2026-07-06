@@ -1,5 +1,5 @@
 /* Family Hub service worker — cache the app shell, always hit network for data. */
-const CACHE = "family-hub-v1";
+const CACHE = "family-hub-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
