@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Family Hub">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Family Hub</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --text:#1c1c28; --muted:#6b7280; --line:#e5e7eb;
+  --brand:#4f46e5; --brand-soft:#eef2ff; --red:#dc2626; --red-soft:#fee2e2;
+  --amber:#b45309; --amber-soft:#fef3c7; --green:#15803d; --green-soft:#dcfce7;
+  --radius:14px; --nav-h:62px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101014; --card:#1c1c24; --text:#f2f2f7; --muted:#9ca3af; --line:#2e2e3a;
+    --brand:#818cf8; --brand-soft:#26264a; --red:#f87171; --red-soft:#3d1a1a;
+    --amber:#fbbf24; --amber-soft:#3a2e10; --green:#4ade80; --green-soft:#12321c; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--text); padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+header{position:sticky; top:0; z-index:10; background:var(--brand); color:#fff;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; display:flex; align-items:center; gap:10px}
+header h1{font-size:17px; margin:0; flex:1; font-weight:600}
+header button{background:rgba(255,255,255,.18); border:0; color:#fff; border-radius:9px;
+  padding:7px 11px; font-size:14px; cursor:pointer}
+main{padding:14px; max-width:640px; margin:0 auto}
+h2{font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:20px 4px 8px}
+.card{background:var(--card); border-radius:var(--radius); padding:13px 14px; margin-bottom:10px;
+  box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.row{display:flex; align-items:center; gap:10px}
+.grow{flex:1; min-width:0}
+.title{font-size:15.5px; font-weight:600; line-height:1.3}
+.sub{font-size:13px; color:var(--muted); margin-top:2px; line-height:1.35}
+.badge{font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap}
+.b-over{background:var(--red-soft); color:var(--red)}
+.b-soon{background:var(--amber-soft); color:var(--amber)}
+.b-ok{background:var(--green-soft); color:var(--green)}
+.b-info{background:var(--brand-soft); color:var(--brand)}
+button.pri{background:var(--brand); color:#fff; border:0; border-radius:10px; padding:10px 16px;
+  font-size:15px; font-weight:600; cursor:pointer}
+button.sec{background:var(--brand-soft); color:var(--brand); border:0; border-radius:10px;
+  padding:8px 13px; font-size:14px; font-weight:600; cursor:pointer}
+button.ghost{background:none; border:0; color:var(--muted); font-size:18px; cursor:pointer; padding:6px}
+button.done-btn{background:var(--green-soft); color:var(--green); border:0; border-radius:10px;
+  padding:8px 12px; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap}
+.seg{display:flex; background:var(--card); border-radius:11px; padding:3px; margin-bottom:14px}
+.seg button{flex:1; border:0; background:none; padding:9px 4px; border-radius:9px; font-size:14px;
+  font-weight:600; color:var(--muted); cursor:pointer}
+.seg button.on{background:var(--brand); color:#fff}
+nav{position:fixed; bottom:0; left:0; right:0; height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  background:var(--card); border-top:1px solid var(--line); display:flex; z-index:20;
+  padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1; border:0; background:none; color:var(--muted); font-size:10.5px; font-weight:600;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer}
+nav button.on{color:var(--brand)}
+nav .ico{font-size:21px; line-height:1}
+input,select,textarea{font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  border-radius:10px; padding:10px 12px; width:100%}
+textarea{resize:vertical}
+label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 4px}
+dialog{border:0; border-radius:16px; background:var(--card); color:var(--text); width:min(92vw,420px);
+  padding:20px; margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 4px; font-size:17px}
+.dlg-btns{display:flex; gap:10px; margin-top:18px; justify-content:flex-end}
+.addbar{display:flex; gap:8px; margin:8px 0 4px}
+.addbar input{flex:1}
+.addbar button{flex-shrink:0}
+.check{width:23px; height:23px; border-radius:7px; border:2px solid var(--muted); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:14px; color:#fff; cursor:pointer}
+.check.on{background:var(--green); border-color:var(--green)}
+.strike{text-decoration:line-through; color:var(--muted)}
+.empty{text-align:center; color:var(--muted); font-size:14px; padding:22px 10px}
+#toast{position:fixed; bottom:calc(var(--nav-h) + 18px); left:50%; transform:translateX(-50%);
+  background:var(--text); color:var(--bg); padding:10px 18px; border-radius:99px; font-size:14px;
+  opacity:0; transition:opacity .25s; pointer-events:none; z-index:50; max-width:88vw; text-align:center}
+#toast.show{opacity:1}
+.mealrow{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+.mealrow b{width:42px; font-size:14px; flex-shrink:0}
+.setup{max-width:420px; margin:24px auto; padding:0 18px}
+.setup .card{padding:20px}
+.spin{text-align:center; padding:48px 0; color:var(--muted)}
+a{color:var(--brand)}
+.day-chip{font-size:12px; font-weight:700; color:var(--brand); background:var(--brand-soft);
+  border-radius:9px; padding:6px 9px; text-align:center; min-width:52px; flex-shrink:0; line-height:1.25}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+/* ============================== helpers ============================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const addDays=(iso,n)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+const daysUntil=iso=>{if(!iso)return null;return Math.round((new Date(iso+"T12:00:00")-new Date(todayStr()+"T12:00:00"))/864e5);};
+const fmtDate=iso=>{if(!iso)return"";return new Date(iso+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});};
+const fmtTime=t=>{if(!t)return"";const[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";return((h%12)||12)+":"+String(m).padStart(2,"0")+" "+ap;};
+const monday=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+function b64enc(str){const b=new TextEncoder().encode(str);let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+function b64dec(b64){const s=atob(b64.replace(/\n/g,""));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new TextDecoder().decode(a);}
+function dueBadge(iso){const n=daysUntil(iso);if(n===null)return"";
+  if(n<0)return`<span class="badge b-over">${-n}d overdue</span>`;
+  if(n===0)return`<span class="badge b-over">Due today</span>`;
+  if(n<=7)return`<span class="badge b-soon">${n}d</span>`;
+  return`<span class="badge b-ok">${fmtDate(iso)}</span>`;}
+
+/* ============================== state ============================== */
+const FILES=["config","maintenance","grocery","meals","sports","bills","todos","gifts"];
+const S={cfg:JSON.parse(localStorage.getItem("fh_cfg")||"null"),files:{},tab:"home",seg:{maint:"house",groc:"list",more:"bills"},loaded:false};
+
+/* ============================== github api ============================== */
+const ghUrl=f=>`https://api.github.com/repos/${S.cfg.user}/${S.cfg.repo}/contents/data/${f}.json`;
+const ghHeaders=()=>({Authorization:"Bearer "+S.cfg.token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"});
+async function loadFile(f){
+  const r=await fetch(ghUrl(f)+"?ref=main&_="+Date.now(),{headers:ghHeaders(),cache:"no-store"});
+  if(r.status===401||r.status===403)throw new Error("auth");
+  if(!r.ok)throw new Error("load "+f+": "+r.status);
+  const j=await r.json();
+  const rec={data:JSON.parse(b64dec(j.content)),sha:j.sha};
+  S.files[f]=rec;return rec;
+}
+async function loadAll(){await Promise.all(FILES.map(loadFile));S.loaded=true;}
+async function mutate(f,fn,msg){
+  for(let i=0;i<2;i++){
+    const cur=await loadFile(f);
+    const data=fn(JSON.parse(JSON.stringify(cur.data)));
+    if(data===false)return false;
+    const r=await fetch(ghUrl(f),{method:"PUT",headers:ghHeaders(),body:JSON.stringify({
+      message:`${msg} (${S.cfg.name} via app)`,content:b64enc(JSON.stringify(data,null,2)),sha:cur.sha,branch:"main"})});
+    if(r.ok){const j=await r.json();S.files[f]={data,sha:j.content.sha};render();return true;}
+    if(r.status!==409&&r.status!==422){toast("Save failed ("+r.status+")");return false;}
+  }
+  toast("Conflict — the other person just saved. Try again.");return false;
+}
+
+/* ============================== notifications ============================== */
+function ntfy(title,body,tags){
+  const topic=S.files.config?.data?.ntfyTopic;if(!topic)return;
+  fetch("https://ntfy.sh/"+topic,{method:"POST",body,headers:{Title:title,Tags:tags||"speech_balloon"}}).catch(()=>{});
+}
+
+/* ============================== dialogs ============================== */
+function openDlg(html,onSubmit){
+  const d=$("#dlg");d.innerHTML=html+`<div class="dlg-btns">
+    <button class="sec" value="cancel" onclick="document.getElementById('dlg').close()">Cancel</button>
+    <button class="pri" id="dlgOk">Save</button></div>`;
+  $("#dlgOk").onclick=async()=>{if(await onSubmit()!==false)d.close();};
+  d.showModal();
+}
+const val=id=>$("#"+id)?.value?.trim()??"";
+
+/* ============================== renderers ============================== */
+function render(){
+  const root=$("#root");
+  if(!S.cfg){root.innerHTML=setupView();return;}
+  if(!S.loaded){root.innerHTML=`<header><h1>Family Hub</h1></header><div class="spin">Loading your lists…</div>`;return;}
+  const tabs=[["home","🏠","Home"],["maint","🔧","Upkeep"],["groc","🛒","Grocery"],["sports","🏊","Jack"],["more","☰","More"]];
+  root.innerHTML=`
+  <header><h1>${esc(S.files.config.data.familyName||"Family Hub")}</h1>
+    <button data-act="refresh" title="Refresh">⟳</button></header>
+  <main>${{home:homeView,maint:maintView,groc:grocView,sports:sportsView,more:moreView}[S.tab]()}</main>
+  <nav>${tabs.map(([id,ico,lab])=>`<button data-act="tab" data-id="${id}" class="${S.tab===id?"on":""}"><span class="ico">${ico}</span>${lab}</button>`).join("")}</nav>`;
+}
+
+function setupView(){return`<div class="setup">
+  <h1 style="text-align:center">🏠 Family Hub</h1>
+  <div class="card">
+    <p class="sub" style="margin-top:0">One-time setup for this device. Everything is saved so you won't see this again.</p>
+    <label>Your name (shows on things you add)</label><input id="su_name" placeholder="John">
+    <label>GitHub username</label><input id="su_user" autocapitalize="none" placeholder="your-github-username">
+    <label>Data repo name</label><input id="su_repo" autocapitalize="none" value="family-hub-data">
+    <label>Access token</label><input id="su_token" type="password" autocapitalize="none" placeholder="github_pat_…">
+    <p class="sub">Use the family token, or create one at GitHub → Settings → Developer settings → Fine-grained tokens (Contents: read &amp; write on the data repo only).</p>
+    <div style="margin-top:16px"><button class="pri" style="width:100%" data-act="setup">Connect</button></div>
+  </div></div>`;}
+
+function homeView(){
+  const m=S.files.maintenance.data.items,b=S.files.bills.data.items,sp=S.files.sports.data,
+    g=S.files.grocery.data,meals=S.files.meals.data,gi=S.files.gifts.data;
+  const attn=[
+    ...m.filter(i=>daysUntil(i.nextDue)<=7).map(i=>({t:i.name,d:i.nextDue,tag:i.category==="house"?"House":"Car",act:`<button class="done-btn" data-act="mDone" data-id="${i.id}">✓ Done</button>`})),
+    ...b.filter(i=>daysUntil(i.nextDue)<=7).map(i=>({t:i.name+(i.autopay?" (autopay)":""),d:i.nextDue,tag:"Bill",act:`<button class="done-btn" data-act="bPaid" data-id="${i.id}">✓ Paid</button>`})),
+  ].sort((a,c)=>a.d<c.d?-1:1);
+  const week=sp.sessions.filter(s=>{const n=daysUntil(s.date);return n>=0&&n<=7;}).sort((a,c)=>(a.date+a.time)<(c.date+c.time)?-1:1);
+  const openG=g.items.filter(i=>!i.done);
+  const todos=S.files.todos.data.items.filter(t=>!t.done);
+  const dow=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date().getDay()];
+  const dinner=meals.days[dow];
+  const gifts=[];
+  for(const p of gi.people)for(const d of p.dates||[]){
+    const md=d.date;if(!/^\d{2}-\d{2}$/.test(md||""))continue;
+    const y=new Date().getFullYear();let nxt=`${y}-${md}`;if(nxt<todayStr())nxt=`${y+1}-${md}`;
+    const n=daysUntil(nxt);if(n<=21)gifts.push({p:p.name,l:d.label,n,date:nxt});}
+  return`
+  ${dinner?`<div class="card row"><span style="font-size:22px">🍽️</span><div class="grow"><div class="title">Tonight: ${esc(dinner)}</div></div></div>`:""}
+  <h2>Needs attention</h2>
+  ${attn.length?attn.map(a=>`<div class="card row"><div class="grow"><div class="title">${esc(a.t)}</div>
+    <div class="sub">${a.tag}</div></div>${dueBadge(a.d)}${a.act}</div>`).join(""):`<div class="card empty">Nothing due in the next 7 days 🎉</div>`}
+  <h2>${esc(sp.athlete||"Jack")} this week</h2>
+  ${week.length?week.map(s=>sessionCard(s,false)).join(""):`<div class="card empty">No sessions scheduled this week</div>`}
+  ${gifts.length?`<h2>Coming up</h2>`+gifts.map(g2=>`<div class="card row"><span style="font-size:20px">🎁</span>
+    <div class="grow"><div class="title">${esc(g2.p)} — ${esc(g2.l)}</div><div class="sub">${fmtDate(g2.date)}</div></div>
+    ${g2.n===0?`<span class="badge b-over">Today!</span>`:`<span class="badge b-soon">${g2.n}d</span>`}</div>`).join(""):""}
+  <h2>Quick glance</h2>
+  <div class="card row" data-act="tab" data-id="groc" style="cursor:pointer"><span style="font-size:20px">🛒</span>
+    <div class="grow"><div class="title">${openG.length} item${openG.length===1?"":"s"} on the grocery list</div>
+    <div class="sub">${esc(S.files.grocery.data.stores.map(st=>{const n=openG.filter(i=>i.store===st).length;return n?`${st.split(" /")[0]}: ${n}`:null;}).filter(Boolean).join(" · ")||"All clear")}</div></div></div>
+  ${todos.length?`<div class="card row"><span style="font-size:20px">📝</span><div class="grow">
+    <div class="title">${todos.length} open to-do${todos.length===1?"":"s"}</div>
+    <div class="sub">${esc(todos.slice(0,3).map(t=>t.text).join(" · "))}</div></div></div>`:""}`;
+}
+
+function maintView(){
+  const seg=S.seg.maint,items=S.files.maintenance.data.items
+    .filter(i=>i.category===seg).sort((a,b)=>(a.nextDue||"9999")<(b.nextDue||"9999")?-1:1);
+  return`<div class="seg">
+    <button class="${seg==="house"?"on":""}" data-act="seg" data-k="maint" data-id="house">🏠 House</button>
+    <button class="${seg==="vehicle"?"on":""}" data-act="seg" data-k="maint" data-id="vehicle">🚗 Vehicles</button></div>
+  ${items.map(i=>`<div class="card">
+    <div class="row"><div class="grow" data-act="mEdit" data-id="${i.id}" style="cursor:pointer">
+      <div class="title">${esc(i.name)}</div>
+      <div class="sub">Every ${i.intervalDays} days${i.lastDone?` · last done ${fmtDate(i.lastDone)}`:""}${i.notes?`<br>${esc(i.notes)}`:""}</div></div>
+      ${dueBadge(i.nextDue)}<button class="done-btn" data-act="mDone" data-id="${i.id}">✓ Done</button></div>
+    </div>`).join("")||`<div class="card empty">No items yet</div>`}
+  <div style="text-align:center;margin-top:14px"><button class="sec" data-act="mAdd">+ Add ${seg==="house"?"house":"vehicle"} task</button></div>
+  <p class="sub" style="text-align:center;margin-top:10px">Tap a task to edit its name, interval, or due date.<br>“✓ Done” stamps today and schedules the next one automatically.</p>`;
+}
+
+function grocView(){
+  const seg=S.seg.groc,g=S.files.grocery.data,meals=S.files.meals.data;
+  if(seg==="meals"){
+    const stale=meals.weekOf<monday();
+    return`<div class="seg">
+      <button data-act="seg" data-k="groc" data-id="list">🛒 List</button>
+      <button class="on" data-act="seg" data-k="groc" data-id="meals">🍽️ Meals</button></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:12px"><div class="grow title">Week of ${fmtDate(meals.weekOf)}</div>
+      ${stale?`<button class="sec" data-act="mealNewWeek">Start this week</button>`:""}</div>
+      ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="mealrow"><b>${d}</b>
+        <input id="meal_${d}" value="${esc(meals.days[d]||"")}" placeholder="—"></div>`).join("")}
+      <label>Notes</label><textarea id="meal_notes" rows="2">${esc(meals.notes||"")}</textarea>
+      <div style="margin-top:14px"><button class="pri" style="width:100%" data-act="mealSave">Save meal plan</button></div>
+    </div>`;
+  }
+  const open=g.items.filter(i=>!i.done),done=g.items.filter(i=>i.done);
+  return`<div class="seg">
+    <button class="on" data-act="seg" data-k="groc" data-id="list">🛒 List</button>
+    <button data-act="seg" data-k="groc" data-id="meals">🍽️ Meals</button></div>
+  ${g.stores.map(st=>{const its=open.filter(i=>i.store===st);return`
+    <h2>${esc(st)} ${its.length?`(${its.length})`:""}</h2>
+    ${its.map(i=>`<div class="card row">
+      <div class="check" data-act="gToggle" data-id="${i.id}"></div>
+      <div class="grow" data-act="gEdit" data-id="${i.id}" style="cursor:pointer">
+        <div class="title">${esc(i.name)}</div>
+        <div class="sub">${esc(i.note?i.note+" · ":"")}added by ${esc(i.addedBy)}</div></div>
+      <button class="ghost" data-act="gDel" data-id="${i.id}">✕</button></div>`).join("")}
+    <div class="addbar"><input id="gNew_${b64enc(st)}" placeholder="Add to ${esc(st.split(" /")[0])}…"
+      onkeydown="if(event.key==='Enter')this.nextElementSibling.click()">
+      <button class="sec" data-act="gAdd" data-id="${esc(st)}">Add</button></div>`;}).join("")}
+  ${done.length?`<h2>In the cart / bought (${done.length})</h2>
+    ${done.map(i=>`<div class="card row"><div class="check on" data-act="gToggle" data-id="${i.id}">✓</div>
+      <div class="grow"><div class="title strike">${esc(i.name)}</div></div></div>`).join("")}
+    <div style="text-align:center;margin-top:10px"><button class="sec" data-act="gClear">Clear bought items</button></div>`:""}`;
+}
+
+function sessionCard(s,editable=true){
+  const d=new Date(s.date+"T12:00:00");
+  return`<div class="card row" ${editable?`data-act="sEdit" data-id="${s.id}" style="cursor:pointer"`:""}>
+    <div class="day-chip">${d.toLocaleDateString(undefined,{weekday:"short"})}<br>${d.toLocaleDateString(undefined,{month:"numeric",day:"numeric"})}</div>
+    <div class="grow"><div class="title">${esc(s.activity||"Practice")}${s.time?` · ${fmtTime(s.time)}`:""}</div>
+      <div class="sub">${esc([s.location,s.notes].filter(Boolean).join(" · "))||"&nbsp;"}</div></div>
+    ${daysUntil(s.date)===0?`<span class="badge b-info">Today</span>`:""}
+    ${editable?`<button class="ghost" data-act="sDel" data-id="${s.id}">✕</button>`:""}</div>`;
+}
+
+function sportsView(){
+  const sp=S.files.sports.data;
+  const up=sp.sessions.filter(s=>daysUntil(s.date)>=0).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1);
+  const past=sp.sessions.filter(s=>daysUntil(s.date)<0);
+  return`<div class="card row" style="background:var(--brand-soft)"><span style="font-size:24px">🏊</span>
+    <div class="grow"><div class="title">${esc(sp.athlete||"Jack")}'s schedule</div>
+    <div class="sub">Add each session — days and times can differ every week. Both phones get a heads-up the evening before and morning of.</div></div></div>
+  <div style="text-align:center;margin:6px 0 14px"><button class="pri" data-act="sAdd">+ Add session</button></div>
+  ${up.length?up.map(s=>sessionCard(s)).join(""):`<div class="card empty">Nothing scheduled — tap “Add session”</div>`}
+  ${past.length?`<h2>Past</h2>${past.slice(-5).reverse().map(s=>`<div class="card row" style="opacity:.6">
+    <div class="grow"><div class="sub">${fmtDate(s.date)} · ${esc(s.activity)}${s.time?" · "+fmtTime(s.time):""}</div></div>
+    <button class="ghost" data-act="sDel" data-id="${s.id}">✕</button></div>`).join("")}`:""}`;
+}
+
+function moreView(){
+  const seg=S.seg.more;
+  const segbar=`<div class="seg">
+    <button class="${seg==="bills"?"on":""}" data-act="seg" data-k="more" data-id="bills">💵 Bills</button>
+    <button class="${seg==="todos"?"on":""}" data-act="seg" data-k="more" data-id="todos">📝 To-dos</button>
+    <button class="${seg==="gifts"?"on":""}" data-act="seg" data-k="more" data-id="gifts">🎁 Gifts</button>
+    <button class="${seg==="settings"?"on":""}" data-act="seg" data-k="more" data-id="settings">⚙️</button></div>`;
+  if(seg==="todos"){
+    const t=S.files.todos.data.items,open=t.filter(x=>!x.done),done=t.filter(x=>x.done);
+    return segbar+`
+    <div class="addbar"><input id="tdNew" placeholder="Add a to-do…" onkeydown="if(event.key==='Enter')this.nextElementSibling.click()">
+      <button class="sec" data-act="tdAdd">Add</button></div>
+    ${open.map(x=>`<div class="card row"><div class="check" data-act="tdToggle" data-id="${x.id}"></div>
+      <div class="grow" data-act="tdEdit" data-id="${x.id}" style="cursor:pointer"><div class="title">${esc(x.text)}</div>
+      <div class="sub">added by ${esc(x.addedBy)}${x.dueDate?` · due ${fmtDate(x.dueDate)}`:""}</div></div>
+      ${x.dueDate?dueBadge(x.dueDate):""}</div>`).join("")||`<div class="card empty">No open to-dos</div>`}
+    ${done.length?`<h2>Done</h2>`+done.slice(-8).reverse().map(x=>`<div class="card row">
+      <div class="check on" data-act="tdToggle" data-id="${x.id}">✓</div>
+      <div class="grow"><div class="title strike">${esc(x.text)}</div></div>
+      <button class="ghost" data-act="tdDel" data-id="${x.id}">✕</button></div>`).join(""):""}`;
+  }
+  if(seg==="gifts"){
+    const gp=S.files.gifts.data.people;
+    return segbar+gp.map(p=>`<div class="card">
+      <div class="row"><div class="grow title">🎁 ${esc(p.name)}</div>
+        <button class="ghost" data-act="giDelPerson" data-id="${p.id}">✕</button></div>
+      ${(p.dates||[]).map((d,ix)=>`<div class="sub">📅 ${esc(d.label)} — ${esc(d.date)} (MM-DD)</div>`).join("")}
+      <div style="margin:8px 0 4px"><button class="sec" data-act="giAddDate" data-id="${p.id}">+ Date</button>
+        <button class="sec" data-act="giAddIdea" data-id="${p.id}">+ Idea</button></div>
+      ${(p.ideas||[]).map(i=>`<div class="row" style="margin-top:7px">
+        <div class="check ${i.done?"on":""}" data-act="giToggle" data-id="${p.id}|${i.id}">${i.done?"✓":""}</div>
+        <div class="grow ${i.done?"strike":""}" style="font-size:14.5px">${esc(i.text)} <span class="sub" style="display:inline">— ${esc(i.addedBy)}</span></div>
+        <button class="ghost" data-act="giDelIdea" data-id="${p.id}|${i.id}">✕</button></div>`).join("")}
+      </div>`).join("")+
+      `<div style="text-align:center;margin-top:12px"><button class="sec" data-act="giAddPerson">+ Add person</button></div>`;
+  }
+  if(seg==="settings"){
+    const c=S.files.config.data;
+    return segbar+`<div class="card">
+      <div class="title" style="margin-bottom:6px">This device</div>
+      <div class="sub">Signed in as <b>${esc(S.cfg.name)}</b> · repo <b>${esc(S.cfg.user)}/${esc(S.cfg.repo)}</b></div>
+      <div style="margin-top:12px"><button class="sec" data-act="signout">Sign out on this device</button></div></div>
+    <div class="card">
+      <div class="title" style="margin-bottom:6px">Notifications</div>
+      <div class="sub">Install the <b>ntfy</b> app on each phone and subscribe to topic:<br>
+      <code style="font-size:14px;user-select:all">${esc(c.ntfyTopic)}</code></div>
+      <div style="margin-top:12px"><button class="sec" data-act="testNtfy">Send test notification</button></div></div>
+    <div class="card"><div class="sub">Every change is a commit in your private data repo — full history, nothing lost.
+      Reminder pushes go out ~7:30 AM and ~6 PM ET daily via GitHub Actions.</div></div>`;
+  }
+  /* bills */
+  const items=S.files.bills.data.items.sort((a,b)=>(a.nextDue||"9999")<(b.nextDue||"9999")?-1:1);
+  return segbar+`
+  ${items.map(i=>`<div class="card row">
+    <div class="grow" data-act="bEdit" data-id="${i.id}" style="cursor:pointer">
+      <div class="title">${esc(i.name)}${i.autopay?' <span class="badge b-info">autopay</span>':""}</div>
+      <div class="sub">${i.recurrence==="none"?"one-time":i.recurrence}${i.amount?` · ${esc(i.amount)}`:""}${i.notes?` · ${esc(i.notes)}`:""}</div></div>
+    ${dueBadge(i.nextDue)}<button class="done-btn" data-act="bPaid" data-id="${i.id}">✓ Paid</button></div>`).join("")||`<div class="card empty">No bills tracked yet</div>`}
+  <div style="text-align:center;margin-top:14px"><button class="sec" data-act="bAdd">+ Add bill / renewal</button></div>`;
+}
+
+/* ============================== actions ============================== */
+const ACT={
+  tab:el=>{S.tab=el.dataset.id;render();window.scrollTo(0,0);},
+  seg:el=>{S.seg[el.dataset.k]=el.dataset.id;render();},
+  refresh:async()=>{toast("Refreshing…");try{await loadAll();render();toast("Up to date");}catch(e){handleErr(e);}},
+  signout:()=>{if(confirm("Remove the saved token and settings from this device?")){localStorage.removeItem("fh_cfg");location.reload();}},
+  testNtfy:()=>{ntfy("Family Hub test 🎉",`${S.cfg.name} says hi — notifications are working!`);toast("Sent! Check the ntfy app.");},
+  setup:async()=>{
+    const cfg={name:val("su_name")||"Me",user:val("su_user"),repo:val("su_repo")||"family-hub-data",token:val("su_token")};
+    if(!cfg.user||!cfg.token)return toast("Please fill in username and token");
+    S.cfg=cfg;
+    try{await loadAll();localStorage.setItem("fh_cfg",JSON.stringify(cfg));render();toast("Connected! 👋");}
+    catch(e){S.cfg=null;S.loaded=false;toast(e.message==="auth"?"Token rejected — check it has Contents read/write on the repo":"Couldn't connect: "+e.message);render();
+      /* keep entered values */setTimeout(()=>{$("#su_name").value=cfg.name;$("#su_user").value=cfg.user;$("#su_repo").value=cfg.repo;$("#su_token").value=cfg.token;},0);}
+  },
+  /* ---- maintenance ---- */
+  mDone:async el=>{const id=el.dataset.id;let nm="";
+    await mutate("maintenance",d=>{const i=d.items.find(x=>x.id===id);if(!i)return false;
+      i.lastDone=todayStr();i.nextDue=addDays(todayStr(),i.intervalDays);nm=i.name;return d;},"Complete: "+id);
+    if(nm){toast("Nice! Next due "+fmtDate(addDays(todayStr(),S.files.maintenance.data.items.find(x=>x.id===id).intervalDays)));
+      ntfy("✅ "+nm,`${S.cfg.name} marked it done. Next due ${fmtDate(S.files.maintenance.data.items.find(x=>x.id===id).nextDue)}.`,"white_check_mark");}},
+  mAdd:()=>maintDialog(null),
+  mEdit:el=>maintDialog(S.files.maintenance.data.items.find(x=>x.id===el.dataset.id)),
+  /* ---- grocery ---- */
+  gAdd:async el=>{const st=el.dataset.id;const inp=$("#gNew_"+CSS.escape(b64enc(st)));const name=inp?.value?.trim();
+    if(!name)return;const item={id:uid(),name,store:st,note:"",addedBy:S.cfg.name,done:false,addedAt:todayStr()};
+    await mutate("grocery",d=>{d.items.push(item);return d;},"Add grocery: "+name);
+    ntfy("🛒 "+name,`${S.cfg.name} added it to the ${st} list`,"shopping_trolley");},
+  gToggle:el=>mutate("grocery",d=>{const i=d.items.find(x=>x.id===el.dataset.id);if(i)i.done=!i.done;return d;},"Toggle grocery item"),
+  gDel:el=>mutate("grocery",d=>{d.items=d.items.filter(x=>x.id!==el.dataset.id);return d;},"Remove grocery item"),
+  gClear:()=>mutate("grocery",d=>{d.items=d.items.filter(x=>!x.done);return d;},"Clear bought items"),
+  gEdit:el=>{const i=S.files.grocery.data.items.find(x=>x.id===el.dataset.id);if(!i)return;
+    openDlg(`<h3>Edit item</h3><label>Name</label><input id="f_name" value="${esc(i.name)}">
+      <label>Note (brand, size, qty…)</label><input id="f_note" value="${esc(i.note||"")}">
+      <label>Store</label><select id="f_store">${S.files.grocery.data.stores.map(s=>`<option ${s===i.store?"selected":""}>${esc(s)}</option>`).join("")}</select>`,
+      ()=>mutate("grocery",d=>{const x=d.items.find(y=>y.id===i.id);if(x){x.name=val("f_name")||x.name;x.note=val("f_note");x.store=val("f_store");}return d;},"Edit grocery item"));},
+  /* ---- meals ---- */
+  mealSave:async()=>{const days={};["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(d=>days[d]=val("meal_"+d));
+    await mutate("meals",m=>{m.days=days;m.notes=val("meal_notes");return m;},"Update meal plan");
+    toast("Meal plan saved");ntfy("🍽️ Meal plan updated",`${S.cfg.name} updated this week's meals`,"fork_and_knife");},
+  mealNewWeek:()=>{if(!confirm("Start a fresh week? This clears all seven days."))return;
+    mutate("meals",m=>{m.weekOf=monday();m.days={Mon:"",Tue:"",Wed:"",Thu:"",Fri:"",Sat:"",Sun:""};m.notes="";return m;},"New meal week");},
+  /* ---- sports ---- */
+  sAdd:()=>sessionDialog(null),
+  sEdit:el=>sessionDialog(S.files.sports.data.sessions.find(x=>x.id===el.dataset.id)),
+  sDel:el=>{if(confirm("Delete this session?"))mutate("sports",d=>{d.sessions=d.sessions.filter(x=>x.id!==el.dataset.id);return d;},"Delete session");},
+  /* ---- bills ---- */
+  bAdd:()=>billDialog(null),
+  bEdit:el=>billDialog(S.files.bills.data.items.find(x=>x.id===el.dataset.id)),
+  bPaid:async el=>{const id=el.dataset.id;const rec={weekly:7,biweekly:14,monthly:0,quarterly:0,semiannual:0,yearly:0};
+    await mutate("bills",d=>{const i=d.items.find(x=>x.id===id);if(!i)return false;
+      if(i.recurrence==="none"){if(!confirm(`"${i.name}" is one-time — remove it from the list?`))return false;
+        d.items=d.items.filter(x=>x.id!==id);return d;}
+      const dt=new Date(i.nextDue+"T12:00:00");
+      if(i.recurrence==="weekly")dt.setDate(dt.getDate()+7);
+      else if(i.recurrence==="biweekly")dt.setDate(dt.getDate()+14);
+      else if(i.recurrence==="monthly")dt.setMonth(dt.getMonth()+1);
+      else if(i.recurrence==="quarterly")dt.setMonth(dt.getMonth()+3);
+      else if(i.recurrence==="semiannual")dt.setMonth(dt.getMonth()+6);
+      else dt.setFullYear(dt.getFullYear()+1);
+      i.nextDue=dt.toISOString().slice(0,10);return d;},"Bill paid: "+id);
+    toast("Marked paid ✓");},
+  /* ---- todos ---- */
+  tdAdd:async()=>{const t=val("tdNew");if(!t)return;
+    await mutate("todos",d=>{d.items.push({id:uid(),text:t,addedBy:S.cfg.name,done:false,dueDate:"",createdAt:todayStr()});return d;},"Add to-do");
+    ntfy("📝 New to-do",`${S.cfg.name}: ${t}`,"memo");},
+  tdToggle:el=>mutate("todos",d=>{const i=d.items.find(x=>x.id===el.dataset.id);if(i)i.done=!i.done;return d;},"Toggle to-do"),
+  tdDel:el=>mutate("todos",d=>{d.items=d.items.filter(x=>x.id!==el.dataset.id);return d;},"Delete to-do"),
+  tdEdit:el=>{const i=S.files.todos.data.items.find(x=>x.id===el.dataset.id);if(!i)return;
+    openDlg(`<h3>Edit to-do</h3><label>Task</label><input id="f_text" value="${esc(i.text)}">
+      <label>Due date (optional)</label><input id="f_due" type="date" value="${esc(i.dueDate||"")}">`,
+      ()=>mutate("todos",d=>{const x=d.items.find(y=>y.id===i.id);if(x){x.text=val("f_text")||x.text;x.dueDate=val("f_due");}return d;},"Edit to-do"));},
+  /* ---- gifts ---- */
+  giAddPerson:()=>openDlg(`<h3>Add person</h3><label>Name</label><input id="f_name" placeholder="Grandma">`,
+    ()=>{const n=val("f_name");if(!n)return false;return mutate("gifts",d=>{d.people.push({id:uid(),name:n,dates:[],ideas:[]});return d;},"Add gift person");}),
+  giDelPerson:el=>{if(confirm("Remove this person and their ideas?"))mutate("gifts",d=>{d.people=d.people.filter(p=>p.id!==el.dataset.id);return d;},"Remove gift person");},
+  giAddDate:el=>openDlg(`<h3>Add date</h3><label>Label</label><input id="f_label" placeholder="Birthday">
+    <label>Month-Day (MM-DD)</label><input id="f_md" placeholder="03-14" inputmode="numeric">`,
+    ()=>{const l=val("f_label"),md=val("f_md");if(!/^\d{2}-\d{2}$/.test(md)){toast("Use MM-DD, e.g. 03-14");return false;}
+      return mutate("gifts",d=>{const p=d.people.find(x=>x.id===el.dataset.id);if(p)(p.dates=p.dates||[]).push({label:l||"Date",date:md});return d;},"Add gift date");}),
+  giAddIdea:el=>openDlg(`<h3>Gift idea</h3><label>Idea</label><input id="f_idea">`,
+    ()=>{const t=val("f_idea");if(!t)return false;
+      return mutate("gifts",d=>{const p=d.people.find(x=>x.id===el.dataset.id);if(p)(p.ideas=p.ideas||[]).push({id:uid(),text:t,addedBy:S.cfg.name,done:false});return d;},"Add gift idea");}),
+  giToggle:el=>{const[pid,iid]=el.dataset.id.split("|");
+    mutate("gifts",d=>{const i=d.people.find(p=>p.id===pid)?.ideas.find(x=>x.id===iid);if(i)i.done=!i.done;return d;},"Toggle gift idea");},
+  giDelIdea:el=>{const[pid,iid]=el.dataset.id.split("|");
+    mutate("gifts",d=>{const p=d.people.find(x=>x.id===pid);if(p)p.ideas=p.ideas.filter(x=>x.id!==iid);return d;},"Delete gift idea");},
+};
+
+function maintDialog(item){
+  const isNew=!item;const seg=S.seg.maint;
+  openDlg(`<h3>${isNew?"New":"Edit"} ${seg==="house"?"house":"vehicle"} task</h3>
+    <label>Task</label><input id="f_name" value="${esc(item?.name||"")}" placeholder="e.g. HVAC air filter">
+    <label>Repeat every (days)</label><input id="f_int" type="number" inputmode="numeric" value="${item?.intervalDays||90}">
+    <label>Next due</label><input id="f_due" type="date" value="${esc(item?.nextDue||addDays(todayStr(),30))}">
+    <label>Notes</label><textarea id="f_notes" rows="2">${esc(item?.notes||"")}</textarea>
+    ${isNew?"":`<div style="margin-top:14px"><button class="sec" style="color:var(--red);background:var(--red-soft)" id="f_del">Delete task</button></div>`}`,
+    ()=>{const name=val("f_name");if(!name){toast("Name required");return false;}
+      const rec={name,intervalDays:Math.max(1,parseInt(val("f_int"))||90),nextDue:val("f_due")||addDays(todayStr(),30),notes:val("f_notes")};
+      return mutate("maintenance",d=>{
+        if(isNew)d.items.push({id:uid(),category:seg,lastDone:null,...rec});
+        else{const x=d.items.find(y=>y.id===item.id);if(x)Object.assign(x,rec);}
+        return d;},(isNew?"Add":"Edit")+" maintenance: "+name);});
+  if(item)$("#f_del").onclick=()=>{if(confirm("Delete this task?")){$("#dlg").close();
+    mutate("maintenance",d=>{d.items=d.items.filter(x=>x.id!==item.id);return d;},"Delete maintenance: "+item.name);}};
+}
+
+function sessionDialog(s){
+  const isNew=!s;const sp=S.files.sports.data;
+  openDlg(`<h3>${isNew?"Add":"Edit"} session</h3>
+    <label>Date</label><input id="f_date" type="date" value="${esc(s?.date||todayStr())}">
+    <label>Time</label><input id="f_time" type="time" value="${esc(s?.time||"17:30")}">
+    <label>Activity</label><input id="f_act" value="${esc(s?.activity||"Swim")}">
+    <label>Location (optional)</label><input id="f_loc" value="${esc(s?.location||"")}">
+    <label>Notes (optional)</label><input id="f_notes" value="${esc(s?.notes||"")}">`,
+    async()=>{const date=val("f_date");if(!date){toast("Date required");return false;}
+      const rec={date,time:val("f_time"),activity:val("f_act")||"Swim",location:val("f_loc"),notes:val("f_notes")};
+      const ok=await mutate("sports",d=>{
+        if(isNew)d.sessions.push({id:uid(),...rec});
+        else{const x=d.sessions.find(y=>y.id===s.id);if(x)Object.assign(x,rec);}
+        d.sessions=d.sessions.filter(x=>daysUntil(x.date)>-60);return d;},(isNew?"Add":"Edit")+" session "+date);
+      if(ok)ntfy(`🏊 ${sp.athlete||"Jack"}: schedule ${isNew?"added":"updated"}`,
+        `${S.cfg.name}: ${rec.activity} ${fmtDate(date)}${rec.time?" at "+fmtTime(rec.time):""}${rec.location?" @ "+rec.location:""}`,"swimmer");});
+}
+
+function billDialog(b){
+  const isNew=!b;
+  openDlg(`<h3>${isNew?"Add":"Edit"} bill / renewal</h3>
+    <label>Name</label><input id="f_name" value="${esc(b?.name||"")}" placeholder="e.g. Car insurance">
+    <label>Next due</label><input id="f_due" type="date" value="${esc(b?.nextDue||todayStr())}">
+    <label>Repeats</label><select id="f_rec">${["monthly","weekly","biweekly","quarterly","semiannual","yearly","none"]
+      .map(r=>`<option value="${r}" ${b?.recurrence===r?"selected":""}>${r==="none"?"one-time":r}</option>`).join("")}</select>
+    <label>Amount (optional)</label><input id="f_amt" value="${esc(b?.amount||"")}" placeholder="$120">
+    <label><input type="checkbox" id="f_auto" style="width:auto" ${b?.autopay?"checked":""}> Autopay (reminder only, low urgency)</label>
+    <label>Notes</label><input id="f_notes" value="${esc(b?.notes||"")}">
+    ${isNew?"":`<div style="margin-top:14px"><button class="sec" style="color:var(--red);background:var(--red-soft)" id="f_del">Delete</button></div>`}`,
+    ()=>{const name=val("f_name");if(!name){toast("Name required");return false;}
+      const rec={name,nextDue:val("f_due"),recurrence:val("f_rec"),amount:val("f_amt"),autopay:$("#f_auto").checked,notes:val("f_notes")};
+      return mutate("bills",d=>{
+        if(isNew)d.items.push({id:uid(),...rec});
+        else{const x=d.items.find(y=>y.id===b.id);if(x)Object.assign(x,rec);}
+        return d;},(isNew?"Add":"Edit")+" bill: "+name);});
+  if(b)$("#f_del").onclick=()=>{if(confirm("Delete this bill?")){$("#dlg").close();
+    mutate("bills",d=>{d.items=d.items.filter(x=>x.id!==b.id);return d;},"Delete bill: "+b.name);}};
+}
+
+/* ============================== boot ============================== */
+function handleErr(e){
+  if(e.message==="auth"){toast("GitHub token rejected — sign in again");localStorage.removeItem("fh_cfg");S.cfg=null;render();}
+  else toast("Network hiccup — pull to refresh or tap ⟳");
+  console.error(e);
+}
+document.body.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el)return;
+  const fn=ACT[el.dataset.act];if(fn)Promise.resolve(fn(el)).catch(handleErr);
+});
+document.addEventListener("visibilitychange",()=>{ // auto-refresh when reopening the app
+  if(!document.hidden&&S.cfg&&S.loaded)loadAll().then(render).catch(()=>{});
+});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+if(S.cfg)loadAll().then(render).catch(handleErr);
+</script>
+</body>
+</html>
